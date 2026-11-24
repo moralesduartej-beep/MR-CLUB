@@ -34,11 +34,10 @@ class Asociados {
         $conexionDB = new Conexion();
         $this->conexion = $conexionDB->conectar();
     }
-
     public function guardar() {
         // Nombre de la tabla corregido a 'asociados' en minúsculas
         $sql = "INSERT INTO asociados
-                (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, ciudad, telefono, email, genero, Contraseña)
+                (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, ciudad, telefono, email, genero, Contrasena)
                 VALUES
                 (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :ciudad, :telefono, :email, :genero, :pass)";
 

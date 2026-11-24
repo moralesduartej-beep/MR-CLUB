@@ -21,6 +21,8 @@ formulario.addEventListener('submit', async function (event) {
     botonGuardar.disabled = true;// Deshabilitar el botón mientras se procesa la solicitud
 
     try {
+        console.log('test', asociado);
+        
         const respuesta = await fetch (formulario.action, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(asociado) });
 
         // Pasar la respuesta a JSON a un objeto de JavaScript
@@ -35,8 +37,8 @@ formulario.addEventListener('submit', async function (event) {
             formulario.reset();  //  Limpiar el formulario si la solicitud fue exitosa
         }
     } catch (error) {
-        //console.error("Error al enviar el formulario:". error);
-        document.getElementById("MensajeRegistro").textContent ="se ha enviado el formulario correctamente ."
+        console.error("Error al enviar el formulario:". error);
+        document.getElementById("MensajeRegistro").textContent ="error al enviar el formulario ."
     } finally {
         botonGuardar.disabled = false; // Habilitar el botón después de procesar la solicitud.
     }

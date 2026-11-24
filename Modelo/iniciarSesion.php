@@ -10,7 +10,7 @@ try{
         throw new Exception("Método HTTP no permitido.");
     }
 
-    $datos = json_decode(file_get_contents('php://input'), true);
+    $datos = json_decode(file_get_contents("php://input"), true);
 
     if (!is_array($datos) || json_last_error() !== JSON_ERROR_NONE) {
         http_response_code(400);
@@ -18,7 +18,8 @@ try{
     }
 
     $email = $datos['email'] ?? "";
-    $contraseña = $datos['Contraseña'] ?? $datos['contraseña'] ?? "";
+    // $contraseña = $datos['contraseña'] ?? $datos['contraseña'] ?? "";
+    $contraseña = $datos['contrasena'] ?? $datos['Contraseña'] ?? $datos['contraseña'] ?? "";
 
 
 

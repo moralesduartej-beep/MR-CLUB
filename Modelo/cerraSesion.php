@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 
    }
 
-   ssession_start();
+   session_start();
    $_SESSION =[];
 
    if(ini_get("session.use_cookies")){

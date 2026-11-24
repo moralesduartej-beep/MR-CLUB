@@ -1,115 +1,54 @@
-
+console.log("1. El archivo dashboard.js SÍ cargó");
 document.addEventListener('DOMContentLoaded', () => {
-
-    // VERIFICAR SI EL USUARIO INICIO SESION
-    const logueado = localStorage.getItem('logueado');
+    // 1. Verificar sesión (respetando la "L" mayúscula de login.js)
+    const logueado = localStorage.getItem('Logueado');
 
     if (logueado !== 'true') {
         window.location.href = 'login.html';
         return;
     }
 
-    // OBTENER LOS DATOS DEL USUARIO
+    // 2. Obtener datos (respetando minúsculas de login.js)
     const nombre = localStorage.getItem('nombre');
     const rol = localStorage.getItem('rol');
 
-    // MOSTRAR NOMBRE
-    const nombreUsuario = document.getElementById('nombreUsuario');
-
+    // 3. Mostrar el nombre (respetando el id="NombreUsuario" del HTML)
+    const nombreUsuario = document.getElementById('NombreUsuario');
     if (nombreUsuario) {
         nombreUsuario.textContent = nombre || 'Usuario';
     }
 
-    // OBTENER LAS DOS SECCIONES
-    const tarjetasAdministrador =
-        document.getElementById('TarjetasAdministrador');
+    // 4. Obtener contenedores de tarjetas
+    const tarjetasAdministrador = document.getElementById('TarjetasAdministrador');
+    const tarjetasAsociados = document.getElementById('TarjetasAsociados');
 
-    const tarjetasAsociados =
-        document.getElementById('TarjetasAsociados');
-
-
-    // MOSTRAR TARJETAS SEGUN EL ROL
-
+    // 5. Mostrar tarjetas según el rol
     if (rol === 'admin') {
-
-        // MOSTRAR LAS 4 TARJETAS DEL ADMINISTRADOR
         tarjetasAdministrador.classList.remove('d-none');
-
-        // OCULTAR LAS TARJETAS DEL ASOCIADO
         tarjetasAsociados.classList.add('d-none');
-
-    } 
-
-    else if (rol === 'asociados') {
-
-        // OCULTAR LAS 4 TARJETAS DEL ADMINISTRADOR
+    } else if (rol === 'asociados') {
         tarjetasAdministrador.classList.add('d-none');
-
-        // MOSTRAR SOLAMENTE MI PERFIL Y MIS PAGOS
         tarjetasAsociados.classList.remove('d-none');
-
-    }
-
-    else {
-
-        // SI EL ROL NO ES VALIDO, CERRAR SESION
+    } else {
         localStorage.clear();
         window.location.href = 'login.html';
-
-    }
-
-});
-
-
-// CERRAR SESION
-   async function CerrarSesion() {
-    try {
-    const respuesta = await  fetch("../Modelo/cerrarSesion.php", {
-    method: "POST",
-    });
-    
-     if(!respuesta.ok){
-        throw new error("error al cerrar sesion");
-     }
-        localStorage.clear();
-        window.location.href = 'login.html';
-    }catch (error) {
-        console.error("error al cerrr sesion:,error ")
-    }
-    }
-
-document.addEventListener('DOMContentLoaded', () => {
-    const Logueado = localStorage.getItem('Logueado');
-    if (Logueado !== 'true') {
-        window.location.href = '../Vista/Login.html'
-        return;
-    }
-
-    const Nombre = localStorage.getItem('Nombre');
-    const Rol = localStorage.getItem('Rol');
-
-    document.getElementById('NombreUsuario').textContent = Nombre;
-
-    if (Rol === 'admin') {
-        document.getElementById('TarjetasAdministrador').classList.remove('d-none');
-        document.getElementById('TarjetasAsociados').classList.add('d-none');
-    }
-    else{
-        document.getElementById('TarjetasAdministrador').classList.add('d-none');
-        document.getElementById('TarjetasAsociados').classList.remove('d-none');
     }
 });
 
-async function CerrarSesion(){
+// Función para cerrar sesión
+async function cerrarSesion() {
     try {
-        const respuesta = await fetch("../Modelo/CerrarSesion.php", {method: "POST",});
-            if (!respuesta.ok) {
-                throw new Error("Error al cerrar sesión");
-            } 
-             localStorage.clear();
-             window.location.href = "../vista/login.html";       
-        }catch (error) {
-         console.error("Error al cerrar sesión", error);
-        
+        const respuesta = await fetch("../Modelo/cerraSesion.php", {
+            method: "POST"
+        });
+
+        if (!respuesta.ok) {
+            throw new Error("Error al cerrar sesión en el servidor");
         }
+
+        localStorage.clear();
+        window.location.href = 'login.html';
+    } catch (error) {
+        console.error("Error al cerrar sesión:", error);
+    }
 }

@@ -1,55 +1,140 @@
 <?php
-header("Content-Type: application/json; charset=utf-8");
-require_once __DIR__ . '/../Modelo/Asociados.php';
+session_start();
+
+header("Content-Type: application/json; charset=UTF-8");
+
+function leerDatos()
+{
+    $datos = json_decode(file_get_contents("php://input"), true);
+    if (json_last_error() !== JSON_ERROR_NONE) {
+        http_response_code(400);
+        throw new Exception("Error al decodificar JSON: " . json_last_error_msg());
+    }
+    return $datos;
+}
+
+function validarActividades($datos)
+{
+    $nombre = $datos['nombreActividad'] ?? null;
+    $fecha = $datos['fechaEvento'] ?? null;
+    $municipio = $datos['municipio'] ?? null;
+    $total = $datos['totalRecaudado'] ?? null;
+
+    if (
+        !is_string($nombre) || trim($nombre) === "" || strlen(trim($nombre)) > 100 ||
+        !is_string($municipio) || trim($municipio) === "" || strlen(trim($municipio)) > 50 ||
+        empty($fecha)
+    ) {
+        http_response_code(400);
+        throw new Exception("Ingresa el nombre y municipio válidos");
+    }
+
+    return [
+        "nombreActividad" => trim($nombre),
+        "fechaEvento" => $fecha,
+        "municipio" => trim($municipio),
+        "totalRecaudado" => ($total === "" || $total === null) ? null : $total
+    ];
+}
+
+function validarid($id)
+{
+    $idActividades = filter_var($id, FILTER_VALIDATE_INT, ["options" => ["min_range" => 1]]);
+    if ($idActividades === false) {
+        http_response_code(400);
+        throw new Exception("El identificador de la actividad no es válido");
+    }
+    return $idActividades;
+}
 
 try {
-    if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    if (!isset($_SESSION["documento"], $_SESSION["rol"])) {
+        http_response_code(401);
+        throw new Exception("Inicia sesión para consultar las actividades");
+    }
+
+    $metodo = $_SERVER["REQUEST_METHOD"];
+
+    if (!in_array($metodo, ["GET", "POST", "PUT", "DELETE"], true)) {
         http_response_code(405);
-        throw new Exception("Método HTTP no permitido");
+        throw new Exception("Método HTTP no permitido.");
     }
 
-    $json = file_get_contents("php://input");
-    $datos = json_decode($json, true);
-
-    if (!is_array($datos) || json_last_error() !== JSON_ERROR_NONE) {
-        http_response_code(400);
-        throw new Exception("Datos JSON inválidos");
+    if ($metodo !== "GET" && $_SESSION["rol"] !== "admin") {
+        http_response_code(403);
+        throw new Exception("No tienes permisos para realizar esta acción");
     }
 
-    /* Validar los campos requeridos recibidos en minúsculas desde el cliente */
-    $campos = ['documento', 'nombres', 'apellidos', 'fechaNacimiento', 'direccionResidencia', 'ciudad', 'telefono', 'email', 'genero', 'Contraseña'];
-    
-    foreach ($campos as $campo) {
-        if (!isset($datos[$campo]) || trim($datos[$campo]) === '') {
-            http_response_code(400);
-            throw new Exception("Falta el campo requerido: " . $campo);
-        }
+    require_once __DIR__ . "/Actividad.php";
+    $actividad = new Activida();
+
+    switch ($metodo) {
+        case "GET":
+            $resultado = [
+                "success" => true,
+                "rol" => $_SESSION["rol"],
+                "actividades" => $actividad->obtenerActividades()
+            ];
+            http_response_code(200);
+            break;
+
+        case "POST":
+            $datos = validarActividades(leerDatos());
+            $actividad->guardar($datos);
+            $resultado = [
+                "success" => true,
+                "message" => "Actividad creada exitosamente"
+            ];
+            http_response_code(201);
+            break;
+
+        case "PUT":
+            $datosRaw = leerDatos();
+            $idValidado = validarid($datosRaw["idActividad"] ?? null);
+            $datos = validarActividades($datosRaw);
+            $datos["idActividad"] = $idValidado;
+
+            if (!$actividad->editar($datos)) {
+                http_response_code(404);
+                throw new Exception("No se encontró la actividad para editar.");
+            }
+            $resultado = [
+                "success" => true,
+                "message" => "Actividad actualizada correctamente"
+            ];
+            http_response_code(200);
+            break;
+
+        case "DELETE":
+            $datos = leerDatos();
+            $idActividades = validarid($datos["idActividad"] ?? null);
+
+            if (!$actividad->eliminar($idActividades)) {
+                http_response_code(404);
+                throw new Exception("No se encontró la actividad");
+            }
+            $resultado = [
+                "success" => true,
+                "message" => "Actividad eliminada correctamente"
+            ];
+            http_response_code(200);
+            break;
     }
 
-    if (!filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
-        http_response_code(400);
-        throw new Exception("Formato de email inválido");
-    }
-
-    $asociado = new Asociados($datos);
-    $resultado = $asociado->guardar();
-    
-    if ($resultado) {
-        http_response_code(201);
-        echo json_encode(["success" => true, "mensaje" => "Asociado guardado correctamente"]);
-    } else {
-        http_response_code(500);
-        echo json_encode(["success" => false, "mensaje" => "Error al guardar el asociado en BD"]);
-    }
+    echo json_encode($resultado);
 
 } catch (PDOException $e) {
-    if($e->getCode() == '23000') {
-        http_response_code(409); // Corregido código de conflicto
-        echo json_encode(["success" => false, "mensaje" => "El documento o correo ya se encuentra registrado"]);
-    } else {
-        http_response_code(500);
-        echo json_encode(["success" => false, "mensaje" => "Error de BD: " . $e->getMessage()]);
-    }
+    http_response_code(500);
+    echo json_encode([
+        "success" => false,
+        "message" => "Error en la base de datos: " . $e->getMessage()
+    ]);
 } catch (Exception $e) {
-    echo json_encode(["success" => false, "mensaje" => $e->getMessage()]);
+    if (http_response_code() === 200) {
+        http_response_code(400);
+    }
+    echo json_encode([
+        "success" => false,
+        "message" => $e->getMessage()
+    ]);
 }

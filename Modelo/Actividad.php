@@ -1,59 +1,69 @@
 <?php
 
-require_once __DIR__.'/../config/conexion.php';
-class Actidivad{
-    
+require_once __DIR__ . '/../Config/conexion.php';
+
+class Actividad
+{
     private $conexion;
 
-    public function__copnstruct()
+    public function __construct()
     {
         $conexionDB = new Conexion();
-        $this->conrxion = $conexionDB->conectar();
+        $this->conexion = $conexionDB->conectar();
     }
 
-    public function obtenerActividades(){
-        $sgl = "SELECT * FROM  actividades ORDER BY fechaEvento ASC";
-        $consulta = $this->conexion->prepare($sgl);
+    public function obtenerActividades()
+    {
+        $sql = "SELECT * FROM actividades ORDER BY fechaEvento ASC";
+        $consulta = $this->conexion->prepare($sql);
         $consulta->execute();
-        return $consulta->fetchAll();//el fetchAll trae todas las actividades 
-
-
+        return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function guardar(){
-        sql = "INSERT INTO Actividades (nombreActividades,fechaevento,muunicipio)
-         VALUES(:nombreActividaad, :fechaevento , :municipio)"
-        $consulta = $this->conexion->prepare(sgl);
+    public function guardar($datos)
+    {
+        $sql = "INSERT INTO actividades (nombreActividad, fechaEvento, municipio, totalRecaudado)
+                VALUES (:nombreActividad, :fechaEvento, :municipio, :totalRecaudado)";
+        $consulta = $this->conexion->prepare($sql);
         return $consulta->execute([
             ":nombreActividad" => $datos['nombreActividad'],
-            ":fechaevento" => $datos['fechaevento'],
+            ":fechaEvento" => $datos['fechaEvento'],
             ":municipio" => $datos['municipio'],
+            ":totalRecaudado" => $datos['totalRecaudado'],
         ]);
     }
-    public function eliminar($idActividad){
-    $sql ="DELETE FROM Acividades  WHERE idActividades  = : idActividad";
-    $consulta = $this->conexion->prepare($sql);
-    $consulta->execute([ ':idActividad ' => $idActividad ]);
-    return $consulta->rowCount() > 0;//retorna true si se elimino alguna fila 
-  }
 
-  public function editar($datos){
-    $sql = "UPDATE actiidades SET nombreActivida, fechaevento = :fechaevento, muniicipio, totalrecaudado = : totalrecaudado WHERE idActividad = :idActividad";
-    $consulta = $this->conexion->prepare($sql);
-    return $this->execute([
-        "nombreActividad" => $datos['nombreActividad'],
-        ":fechaevento"=> $datos['fechaevento'],
-        "municipio"=> $datos['municipio'],
-        "totalrecaudado"=> $datos['totalrecaudado'],
-        "idActividad"=> $datos['idActividad'],
-    ]);
-     if($consulta->rowCount() > 0){
-return true;
+    public function eliminar($idActividad)
+    {
+        $sql = "DELETE FROM actividades WHERE idActividad = :idActividad";
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute([':idActividad' => $idActividad]);
+        return $consulta->rowCount() > 0;
     }
 
-    $verificar =$this->conexion->prepare('SELECT 1 FROM Actividades WERE idActividades = :idActividades');
-    $verificar->execute(['idActividades'=> $datos['idActiidades']]);
+    public function editar($datos)
+    {
+        $sql = "UPDATE actividades 
+                SET nombreActividad = :nombreActividad, 
+                    fechaEvento = :fechaEvento, 
+                    municipio = :municipio, 
+                    totalRecaudado = :totalRecaudado 
+                WHERE idActividad = :idActividad";
+        $consulta = $this->conexion->prepare($sql);
+        $consulta->execute([
+            ":nombreActividad" => $datos['nombreActividad'],
+            ":fechaEvento" => $datos['fechaEvento'],
+            ":municipio" => $datos['municipio'],
+            ":totalRecaudado" => $datos['totalRecaudado'],
+            ":idActividad" => $datos['idActividad'],
+        ]);
 
-    return (bool)$verificar->rowCount(); //retorna true si el registro existe,false si no
+        if ($consulta->rowCount() > 0) {
+            return true;
+        }
 
+        $verificar = $this->conexion->prepare("SELECT 1 FROM actividades WHERE idActividad = :idActividad");
+        $verificar->execute([':idActividad' => $datos['idActividad']]);
+        return (bool)$verificar->rowCount();
+    }
 }
