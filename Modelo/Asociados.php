@@ -1,59 +1,56 @@
 <?php
-
 require_once __DIR__ . '/../Config/conexion.php';
 
-class Asociados {
-
-    private $Documento;
-    private $Nombres;
-    private $Apellidos;
+class asociados
+{
+    private $documento;
+    private $nombres;
+    private $apellidos;
     private $fechaNacimiento;
-    private $DireccionResidencia;
-    private $Ciudad;
-    private $Telefono;
-    private $email;
+    private $direccionResidencia;
     private $genero;
-    private $Contraseña;
+    private $ciudad;
+    private $telefono;
+    private $email;
+    private $contraseña;
 
     private $conexion;
 
-    public function __construct($datos) {
-        $this->documento = $datos['documento'] ?? $datos['documento'] ?? '';
-        $this->nombres = $datos['nombres'] ?? $datos['nombres'] ?? '';
-        $this->apellidos = $datos['apellidos'] ?? $datos['apellidos'] ?? '';
-        $this->fechaNacimiento = $datos['fechaNacimiento'] ?? $datos['fechaNacimiento'] ?? '';
-        $this->direccionResidencia = $datos['direccionResidencia'] ?? $datos['direccionResidencia'] ??'';
-        $this->ciudad = $datos['ciudad'] ?? $datos['ciudad'] ?? '';
-        $this->telefono = $datos['telefono'] ?? $datos['telefono'] ?? '';
-        $this->email = $datos['email'] ?? $datos['email'] ?? '';
-        $this->genero = $datos['genero'] ?? $datos['genero'] ?? '';
-        
-        $rawPassword = $datos['Contraseña'] ?? $datos['Contraseña'] ?? '';
-        $this->Contraseña = password_hash($rawPassword, PASSWORD_DEFAULT);
+    public function __construct($datos)
+    {
+        $this->documento = $datos['documento'];
+        $this->nombres = $datos['nombres'];
+        $this->apellidos = $datos['apellidos'];
+        $this->fechaNacimiento = $datos['fechaNacimiento'];
+        $this->direccionResidencia = $datos['direccionResidencia']; 
+        $this->ciudad = $datos['ciudad'];
+        $this->telefono = $datos['telefono'];
+        $this->email = $datos['email'];
+        $this->contraseña = password_hash($datos['Contraseña'], PASSWORD_DEFAULT);
+        $this->genero = $datos['genero'];
 
         $conexionDB = new Conexion();
         $this->conexion = $conexionDB->conectar();
     }
-    public function guardar() {
-        // Nombre de la tabla corregido a 'asociados' en minúsculas
-        $sql = "INSERT INTO asociados
-                (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, ciudad, telefono, email, genero, Contrasena)
-                VALUES
-                (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :ciudad, :telefono, :email, :genero, :pass)";
 
+   public function guardar() {
+        // Cambia 'contraseña' por 'contrasena' (sin ñ)
+        $sql = "INSERT INTO asociados (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, genero, ciudad, telefono, email, contrasena) 
+                VALUES (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :genero, :ciudad, :telefono, :email, :contrasena)";
+        
         $consulta = $this->conexion->prepare($sql);
-
+        
         return $consulta->execute([
-            ':documento'           => $this->documento,
-            ':nombres'             => $this->nombres,
-            ':apellidos'           => $this->apellidos,
-            ':fechaNacimiento'     => $this->fechaNacimiento,
+            ':documento' => $this->documento,
+            ':nombres' => $this->nombres,
+            ':apellidos' => $this->apellidos,
+            ':fechaNacimiento' => $this->fechaNacimiento,
             ':direccionResidencia' => $this->direccionResidencia,
-            ':ciudad'              => $this->ciudad,
-            ':telefono'            => $this->telefono,
-            ':email'               => $this->email,
-            ':genero'              => $this->genero,
-            ':pass'          => $this->Contraseña
+            ':genero' => $this->genero,
+            ':ciudad' => $this->ciudad,
+            ':telefono' => $this->telefono,
+            ':email' => $this->email,
+            ':contrasena' => $this->contraseña
         ]);
     }
 }

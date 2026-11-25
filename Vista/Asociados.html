@@ -26,7 +26,7 @@
             <!-- Mensaje de confirmación o error -->
             <div id="MensajeRegistro" style="margin-top: 10px; font-weight: bold; text-align: center;"></div>
 
-            <form id="formAsociado" class="form-grid" style="margin-top: 15px;">
+            <form id="formAsociado" action="../Modelo/GuardarAsociados.php" method="POST" class="form-grid" style="margin-top: 15px;">
                 <div class="form-group">
                     <label>Documento de Identidad</label>
                     <input type="text" name="Documento" placeholder="Ej. 1049123456" required>
@@ -114,21 +114,12 @@
                         <th>Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr>
-                        <td>1049888777</td>
-                        <td>Carlos Mendoza</td>
-                        <td>311 234 5678</td>
-                        <td>Duitama</td>
-                        <td><span class="badge badge-success">Activo</span></td>
-                        <td><button class="btn-primary" style="padding: 4px 8px; font-size: 0.8rem;">Editar</button></td>
-                    </tr>
+                <tbody id="listaAsociados">
                 </tbody>
             </table>
         </div>
     </main>
 
-    <!-- Ruta corregida a Controller/Asociados.js -->
     <script src="../Controller/Asociados.js"></script>
 </body>
 </html>

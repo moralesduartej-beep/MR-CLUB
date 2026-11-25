@@ -1,103 +1,78 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Registro de Préstamos - Club Acerías</title>
-
-    <link rel="stylesheet" href="../Assets/EstiloFormulario.css">
+    <title>Gestión de Préstamos - CLUB ACERIAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Assets/CSS/EstilosTarjetas.css">
+    <style>
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; color: #fff; font-size: 0.85rem; font-weight: 600; }
+        .badge-activo { background: #1a73e8; }
+        .badge-pagado { background: #198754; }
+        .sin-datos { text-align: center; color: #6c757d; padding: 20px; }
+    </style>
 </head>
-
 <body>
 
-    <div class="Contenedor-Formulario">
+    <header class="header-bar">
+        <h1>CLUB ACERIAS - Gestión de Préstamos</h1>
+        <div class="header-user">
+            <span>Admin MR</span>
+            <a href="dashboaard.html" class="btn-cerrar-sesion">
+                <i class="fa-solid fa-right-from-bracket"></i> Volver al Panel
+            </a>
+        </div>
+    </header>
 
-        <h2>Registro de Prestamos</h2>
+    <main class="container">
+        <!-- Solicitar Préstamo -->
+        <div class="card-panel">
+            <h2><i class="fa-solid fa-hand-holding-dollar"></i> Registrar Préstamo</h2>
+            <form id="formPrestamo" class="form-grid" style="margin-top: 15px;">
+                <div class="form-group">
+                    <label for="selectAsociado">Asociado</label>
+                    <select id="selectAsociado" required>
+                        <option value="">Seleccione un asociado...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="montoPrestamo">Monto Solicitado ($)</label>
+                    <input type="number" id="montoPrestamo" min="1" placeholder="Ej. 500000" required>
+                </div>
+                <div class="form-group">
+                    <label for="plazoMeses">Plazo (Meses)</label>
+                    <input type="number" id="plazoMeses" min="1" max="48" placeholder="Ej. 12" required>
+                </div>
+                <div class="form-group">
+                    <label for="tasaInteres">Tasa de Interés (%)</label>
+                    <input type="number" id="tasaInteres" step="0.01" min="0" value="1.5" required>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <button type="submit" class="btn-primary" style="width: max-content;">Aprobar Préstamo</button>
+                </div>
+            </form>
+        </div>
 
-        <form id="FormularioPrestamo">
-
-            <div class="grupo-input">
-                <label for="Asociado">Seleccionar asociado:</label>
-                <select id="Asociado" required>
-                    <option value="">Seleccione un asociado</option>
-                </select>
-            </div>
-
-            <div class="grupo-input">
-                <label for="ValorPrestamo">Valor del préstamo:</label>
-                <input type="number" id="ValorPrestamo"
-                    min="1" max="80000000" required
-                    placeholder="Ejemplo: 5000000">
-            </div>
-
-            <div class="grupo-input">
-                <label for="FechaPrestamo">Fecha del préstamo:</label>
-                <input type="date" id="FechaPrestamo" required>
-            </div>
-
-            <div class="grupo-input">
-                <label for="Interes">Interés mensual (%):</label>
-                <input type="number" id="Interes"
-                    min="0" max="100" step="0.01" required
-                    placeholder="Ejemplo: 2">
-            </div>
-
-            <div class="grupo-input">
-                <label for="Cuotas">Número de cuotas:</label>
-                <input type="number" id="Cuotas"
-                    min="1" required
-                    placeholder="Ejemplo: 12">
-            </div>
-
-            <div class="grupo-input">
-                <label for="Observaciones">Observaciones:</label>
-                <textarea id="Observaciones" rows="3"
-                    placeholder="Información adicional del préstamo"></textarea>
-            </div>
-
-            <div class="grupo-botones">
-                <button type="submit">Guardar préstamo</button>
-                <button type="reset">Limpiar</button>
-            </div>
-
-        </form>
-
-        <p id="mensajePrestamo"></p>
-
-        <hr>
-
-        <h2>Prestamos registrados</h2>
-
-        <div class="tabla-contenedor">
-            <table>
+        <!-- Historial / Seguimiento de Pagos -->
+        <div class="card-panel">
+            <h2><i class="fa-solid fa-file-invoice-dollar"></i> Seguimiento de Préstamos</h2>
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Código</th>
                         <th>Asociado</th>
-                        <th>Valor</th>
-                        <th>Fecha</th>
+                        <th>Monto Original</th>
+                        <th>Saldo Pendiente</th>
                         <th>Cuotas</th>
-                        <th>Saldo pendiente</th>
                         <th>Estado</th>
                     </tr>
                 </thead>
-
-                <tbody id="tablaPrestamos"></tbody>
+                <tbody id="listaPrestamos"></tbody>
             </table>
         </div>
+    </main>
 
-        <div class="grupo-botones">
-            <button type="button"
-                onclick="window.location.href='dashboaard.html'">
-                Volver al panel
-            </button>
-        </div>
-
-    </div>
-
-    <script src="../Controlador/Prestamos.js"></script>
-
+    <script src="../Controller/prestamos.js"></script>
 </body>
 </html>
