@@ -12,10 +12,18 @@ class Actividad
         $this->conexion = $conexionDB->conectar();
     }
 
-    public function obtenerActividades()
+    public function obtenerActividades($documento = '')
     {
-        $sql = "SELECT * FROM actividades ORDER BY fechaEvento ASC";
+        $sql = "SELECT a.*,
+                (SELECT COUNT(*) FROM actividades_asociado aa WHERE aa.idActividad = a.idActividad) AS inscritos,
+                (SELECT COUNT(*) FROM actividades_asociado aa
+                 INNER JOIN asociados asoc ON aa.idAsociado = asoc.idAsociado
+                 WHERE aa.idActividad = a.idActividad AND asoc.documento = :documento) AS yaInscrito
+                FROM actividades a
+                ORDER BY a.fechaEvento ASC";
+
         $consulta = $this->conexion->prepare($sql);
+        $consulta->bindParam(':documento', $documento);
         $consulta->execute();
         return $consulta->fetchAll(PDO::FETCH_ASSOC);
     }

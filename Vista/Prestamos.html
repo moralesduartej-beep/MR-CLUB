@@ -7,9 +7,52 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../Assets/CSS/EstilosTarjetas.css">
     <style>
-        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; color: #fff; font-size: 0.85rem; font-weight: 600; }
-        .badge-activo { background: #1a73e8; }
-        .badge-pagado { background: #198754; }
+        .form-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        @media (max-width: 900px) {
+            .form-grid-4 { grid-template-columns: repeat(2, 1fr); }
+        }
+        .resumen-calculo {
+            grid-column: 1 / -1;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            color: #475569;
+        }
+        .resumen-calculo strong {
+            color: #0f172a;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .badge-activo { background: #dbeafe; color: #1d4ed8; }
+        .badge-pagado { background: #d1fae5; color: #065f46; }
+        .btn-accion {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .btn-aprobar { background-color: #16a34a; }
+        .btn-aprobar:hover { background-color: #15803d; }
+        .btn-rechazar { background-color: #dc2626; }
+        .btn-rechazar:hover { background-color: #b91c1c; }
         .sin-datos { text-align: center; color: #6c757d; padding: 20px; }
     </style>
 </head>
@@ -26,10 +69,10 @@
     </header>
 
     <main class="container">
-        <!-- Solicitar Préstamo -->
+        <!-- Registrar Préstamo -->
         <div class="card-panel">
             <h2><i class="fa-solid fa-hand-holding-dollar"></i> Registrar Préstamo</h2>
-            <form id="formPrestamo" class="form-grid" style="margin-top: 15px;">
+            <form id="formPrestamo" class="form-grid-4" style="margin-top: 15px;">
                 <div class="form-group">
                     <label for="selectAsociado">Asociado</label>
                     <select id="selectAsociado" required>
@@ -45,27 +88,56 @@
                     <input type="number" id="plazoMeses" min="1" max="48" placeholder="Ej. 12" required>
                 </div>
                 <div class="form-group">
-                    <label for="tasaInteres">Tasa de Interés (%)</label>
+                    <label for="tasaInteres">Tasa de Interés Mensual (%)</label>
                     <input type="number" id="tasaInteres" step="0.01" min="0" value="1.5" required>
                 </div>
+
+                <!-- Barra de cálculo en tiempo real -->
+                <div class="resumen-calculo">
+                    <span>Cuota estimada: <strong id="cuotaEstimada">$ 0</strong></span>
+                    <span>Total estimado a pagar: <strong id="totalEstimado">$ 0</strong></span>
+                </div>
+
                 <div class="form-group" style="grid-column: 1 / -1;">
-                    <button type="submit" class="btn-primary" style="width: max-content;">Aprobar Préstamo</button>
+                    <button type="submit" class="btn-primary" style="width: max-content;">
+                        <i class="fa-solid fa-check"></i> Aprobar Préstamo
+                    </button>
                 </div>
             </form>
         </div>
 
-        <!-- Historial / Seguimiento de Pagos -->
+        <!-- Solicitudes de Préstamo Pendientes -->
+        <div class="card-panel">
+            <h2><i class="fa-solid fa-inbox"></i> Solicitudes de Préstamo</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>FECHA</th>
+                        <th>ASOCIADO</th>
+                        <th>MONTO</th>
+                        <th>PLAZO</th>
+                        <th>TASA</th>
+                        <th>CUOTA EST.</th>
+                        <th>ACCIONES</th>
+                    </tr>
+                </thead>
+                <tbody id="listaSolicitudes"></tbody>
+            </table>
+        </div>
+
+        <!-- Seguimiento de Préstamos -->
         <div class="card-panel">
             <h2><i class="fa-solid fa-file-invoice-dollar"></i> Seguimiento de Préstamos</h2>
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Código</th>
-                        <th>Asociado</th>
-                        <th>Monto Original</th>
-                        <th>Saldo Pendiente</th>
-                        <th>Cuotas</th>
-                        <th>Estado</th>
+                        <th>CÓDIGO</th>
+                        <th>ASOCIADO</th>
+                        <th>MONTO ORIGINAL</th>
+                        <th>CUOTA MENSUAL</th>
+                        <th>SALDO PENDIENTE</th>
+                        <th>CUOTAS</th>
+                        <th>ESTADO</th>
                     </tr>
                 </thead>
                 <tbody id="listaPrestamos"></tbody>

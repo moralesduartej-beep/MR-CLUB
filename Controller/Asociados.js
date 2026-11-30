@@ -12,7 +12,7 @@ function normalizarDatosAsociado(raw) {
         ciudad: raw.ciudad || raw.Ciudad || '',
         telefono: raw.telefono || raw.Telefono || '',
         email: raw.email || raw.Email || '',
-        Contraseña: raw.Contraseña || '',
+        contrasena: raw.Contrasena || raw.contrasena || '',
         genero: raw.genero || raw.Genero || ''
     };
 }
@@ -24,7 +24,7 @@ formulario.addEventListener('submit', async function (event) {
     const mensajeRegistro = document.getElementById('MensajeRegistro');
     const datosCrudos = Object.fromEntries(new FormData(formulario).entries());
 
-    if (datosCrudos.Contraseña !== datosCrudos.ConfirmarContraseña) {
+    if (datosCrudos.Contrasena !== datosCrudos.ConfirmarContrasena) {
         mensajeRegistro.textContent = "Las contraseñas no coinciden.";
         return;
     }
@@ -62,13 +62,13 @@ async function cargarTablaAsociados() {
     if (!listaAsociados) return;
 
     try {
-        const respuesta = await fetch('../Modelo/listarasociados.php');
+        const respuesta = await fetch('../Modelo/listarAsociados.php');
         const resultado = await respuesta.json();
 
         listaAsociados.replaceChildren();
 
         if (!resultado.success || !resultado.asociados || resultado.asociados.length === 0) {
-            listaAsociados.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay asociados registrados.</td></tr>`;
+            listaAsociados.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay asociados registrados.</td></tr>`;
             return;
         }
 
@@ -95,17 +95,12 @@ async function cargarTablaAsociados() {
                         ${estadoActual}
                     </button>
                 </td>
-                <td>
-                    <button type="button" class="btn-primary btn-toggle-estado" style="padding: 4px 8px; font-size: 0.8rem;">
-                        ${esActivo ? 'Inactivar' : 'Activar'}
-                    </button>
-                </td>
             `;
 
             const cambiarEstado = async () => {
                 const nuevoEstado = esActivo ? 'Inactivo' : 'Activo';
                 try {
-                    const res = await fetch('../Modelo/listarasociados.php', {
+                    const res = await fetch('../Modelo/listarAsociados.php', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ idAsociado: asoc.idAsociado, estado: nuevoEstado })
@@ -122,7 +117,6 @@ async function cargarTablaAsociados() {
             };
 
             tr.querySelector('.btn-estado').addEventListener('click', cambiarEstado);
-            tr.querySelector('.btn-toggle-estado').addEventListener('click', cambiarEstado);
 
             listaAsociados.appendChild(tr);
         });

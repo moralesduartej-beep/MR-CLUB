@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -46,6 +45,13 @@
             display: block;
             height: 100%;
         }
+
+        /* Fuerza a que las filas se mantengan horizontales aunque dashboard.js aplique display: block */
+        #TarjetasAsociados:not(.d-none),
+        #TarjetasAdministrador:not(.d-none) {
+            display: flex !important;
+            flex-wrap: wrap;
+        }
     </style>
 </head>
 
@@ -69,27 +75,20 @@
         </h5>
 
         <!-- TARJETAS DEL ADMINISTRADOR -->
-
         <div id="TarjetasAdministrador" class="row g-4 mb-4 d-none">
 
             <!-- ASOCIADOS -->
             <div class="col-md-3">
                 <a href="Asociados.html" class="card-link">
-
                     <div class="card modulo-card shadow-sm p-3">
-
                         <i class="bi bi-people icono-principal"></i>
-
                         <h4 class="text-primary">Asociados</h4>
-
                         <strong>Gestión de Asociados</strong>
-
                         <p class="small text-muted mt-2">
                             Administración de información de asociados,
                             incluyendo registro, actualización y seguimiento
                             de datos personales y de membresía.
                         </p>
-
                     </div>
                 </a>
             </div>
@@ -97,21 +96,15 @@
             <!-- PRESTAMOS -->
             <div class="col-md-3">
                 <a href="Prestamos.html" class="card-link">
-
                     <div class="card modulo-card shadow-sm p-3">
-
                         <i class="bi bi-cash-coin icono-principal"></i>
-
                         <h4 class="text-primary">Prestamos</h4>
-
                         <strong>Gestión de Prestamos</strong>
-
                         <p class="small text-muted mt-2">
                             Formulario para registrar y administrar
                             los prestamos otorgados a los asociados,
                             incluyendo detalles, plazos y pagos.
                         </p>
-
                     </div>
                 </a>
             </div>
@@ -119,23 +112,17 @@
             <!-- ACTIVIDADES -->
             <div class="col-md-3">
                 <a href="Actividas.html" class="card-link">
-
                     <div class="card modulo-card shadow-sm p-3">
-
                         <i class="bi bi-calendar-event icono-principal"></i>
-
                         <h4 class="text-primary">
                             Registro de Actividades
                         </h4>
-
                         <strong>Registro de Actividades</strong>
-
                         <p class="small text-muted mt-2">
                             Controlar y registrar las actividades
                             realizadas por los asociados, incluyendo
                             eventos, reuniones y participaciones.
                         </p>
-
                     </div>
                 </a>
             </div>
@@ -143,21 +130,15 @@
             <!-- REPORTES -->
             <div class="col-md-3">
                 <a href="Reportes.html" class="card-link">
-
                     <div class="card modulo-card shadow-sm p-3">
-
                         <i class="bi bi-bar-chart-line icono-principal"></i>
-
                         <h4 class="text-primary">Reportes</h4>
-
                         <strong>Consultas y Saldos</strong>
-
                         <p class="small text-muted mt-2">
                             Ver reportes del club, incluyendo consultas
                             de asociados, saldos de prestamos y
                             estadísticas de participación.
                         </p>
-
                     </div>
                 </a>
             </div>
@@ -166,52 +147,62 @@
 
 
         <!-- TARJETAS DEL ASOCIADO -->
-
         <div id="TarjetasAsociados" class="row g-4 mb-4 d-none">
 
-            <!-- MI PERFIL -->
+            <!-- 1. MI PERFIL -->
             <div class="col-md-3">
-
-                <a href="Perfil.html" class="card-link">
-
+                <a href="miperfil.html" class="card-link">
                     <div class="card modulo-card asociados shadow-sm p-3">
-
                         <i class="bi bi-person-vcard icono-principal"></i>
-
                         <h4 class="text-success">Mi Perfil</h4>
-
                         <p class="small text-muted mt-2">
                             Ver y actualizar mi información personal,
                             incluyendo datos de contacto, preferencias
                             y configuraciones de cuenta.
                         </p>
-
                     </div>
-
                 </a>
-
             </div>
 
-
-            <!-- MIS PAGOS -->
+            <!-- 2. MIS PAGOS -->
             <div class="col-md-3">
-
-                <a href="MisPagos.html" class="card-link">
-
+                <a href="pagos.html" class="card-link">
                     <div class="card modulo-card asociados shadow-sm p-3">
-
                         <i class="bi bi-wallet2 icono-principal"></i>
-
                         <h4 class="text-success">Mis pagos</h4>
-
                         <p class="small text-muted mt-2">
                             Consultar mis abonos de mi prestamo.
                         </p>
-
                     </div>
-
                 </a>
+            </div>
 
+            <!-- 3. SOLICITAR PRÉSTAMO -->
+            <div class="col-md-3">
+                <a href="solicitarPrestamo.html" class="card-link">
+                    <div class="card modulo-card asociados shadow-sm p-3">
+                        <i class="bi bi-cash icono-principal"></i>
+                        <h4 class="text-success">Solicitar Préstamo</h4>
+                        <p class="small text-muted mt-2">
+                            Enviar una solicitud de préstamo y
+                            consultar su estado.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <!-- 4. ACTIVIDADES -->
+            <div class="col-md-3">
+                <a href="actividadesAsociado.html" class="card-link">
+                    <div class="card modulo-card asociados shadow-sm p-3">
+                        <i class="bi bi-calendar-check icono-principal"></i>
+                        <h4 class="text-success">Actividades</h4>
+                        <p class="small text-muted mt-2">
+                            Consultar y participar en los eventos,
+                            deportes y actividades programadas por el club.
+                        </p>
+                    </div>
+                </a>
             </div>
 
         </div>

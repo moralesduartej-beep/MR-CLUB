@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - CLUB ACERIAS</title>
+    <style>
+        /* =========================================
+           1. ESTILOS BASE Y ENCABEZADO (Corregido el *)
+           ========================================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .navbar {
+            background-color: #6c9ce8;
+            color: white;
+            padding: 15px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background-color: #e63946;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        /* =========================================
+           2. CONTENEDOR PRINCIPAL Y NAVEGACIÓN
+           ========================================= */
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .btn-back {
+            text-decoration: none;
+            color: #007a5e;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-back:hover {
+            text-decoration: underline;
+        }
+
+        /* =========================================
+           3. TARJETA DE PERFIL
+           ========================================= */
+        .profile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+            border-top: 4px solid #7ae582; 
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 25px;
+        }
+
+        .avatar-circle {
+            width: 70px;
+            height: 70px;
+            background-color: #e8f0fe;
+            color: #1a56db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .profile-title h2 {
+            color: #007a5e;
+            font-size: 22px;
+        }
+
+        .profile-title p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* =========================================
+           4. FORMULARIO EN GRID DE 2 COLUMNAS
+           ========================================= */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 6px;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #6c9ce8;
+        }
+
+        .form-group input:disabled {
+            background-color: #f0f2f5;
+            color: #777;
+            cursor: not-allowed;
+        }
+
+        .section-divider {
+            grid-column: 1 / -1;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #007a5e;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        /* Botón Guardar y Mensaje de Alerta */
+        .form-actions {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-save {
+            background-color: #007a5e;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-save:hover {
+            background-color: #005f49;
+        }
+
+        .alerta {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .alerta.exito {
+            background-color: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alerta.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado principal -->
+    <header class="navbar">
+        <h1>CLUB ACERIAS - Mi Perfil</h1>
+        <div class="user-controls">
+            <span id="NombreUsuario">carlos Duarte</span>
+            <a href="../Modelo/cerraSesion.php" class="btn-logout">Cerrar Sesión</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="top-bar">
+            <a href="dashboaard.html" class="btn-back">← Volver al Panel Principal</a>
+        </div>
+
+        <div class="profile-card">
+            <div class="profile-header">
+                <div class="avatar-circle">CD</div>
+                <div class="profile-title">
+                    <h2>Carlos Duarte</h2>
+                    <p>Asociado Activo • Código: #AC-1042</p>
+                </div>
+            </div>
+
+            <!-- Formulario conectado con id="formPerfil" -->
+            <form id="formPerfil">
+                <div class="form-grid">
+                    <!-- Datos de solo lectura -->
+                    <div class="form-group">
+                        <label>Número de Documento</label>
+                        <input type="text" id="documento" value="1.052.345.678" disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Fecha de Ingreso al Club</label>
+                        <input type="text" value="15 de Marzo de 2021" disabled>
+                    </div>
+
+                    <!-- Datos editables -->
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico</label>
+                        <input type="email" id="correo" name="correo" value="carlos.duarte@ejemplo.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono / Celular</label>
+                        <input type="tel" id="telefono" name="telefono" value="310 555 0192" required>
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label for="direccion">Dirección de Residencia</label>
+                        <input type="text" id="direccion" name="direccion" value="Calle 15 # 12-45, Duitama">
+                    </div>
+
+                    <!-- Cambio de contraseña -->
+                    <div class="section-divider">Seguridad y Contraseña (Opcional)</div>
+
+                    <div class="form-group">
+                        <label for="pass_nueva">Nueva Contraseña</label>
+                        <input type="password" id="pass_nueva" name="pass_nueva" placeholder="Dejar en blanco para no cambiar">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pass_confirm">Confirmar Nueva Contraseña</label>
+                        <input type="password" id="pass_confirm" name="pass_confirm" placeholder="Repita la nueva contraseña">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <!-- Mensaje de confirmación o error -->
+                    <div id="mensajeAlerta" class="alerta"></div>
+                    <button type="submit" class="btn-save" id="btnGuardar">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Lógica para que funcione el botón Guardar Cambios -->
+    <script>
+        document.getElementById("formPerfil").addEventListener("submit", function(e) {
+            e.preventDefault(); // Evita que la página intente ir a /actualizar-perfil
+
+            const alerta = document.getElementById("mensajeAlerta");
+            const btnGuardar = document.getElementById("btnGuardar");
+            
+            const correo = document.getElementById("correo").value.trim();
+            const telefono = document.getElementById("telefono").value.trim();
+            const direccion = document.getElementById("direccion").value.trim();
+            const passNueva = document.getElementById("pass_nueva").value;
+            const passConfirm = document.getElementById("pass_confirm").value;
+
+            // 1. Validar contraseñas si escribió algo
+            if (passNueva !== "" || passConfirm !== "") {
+                if (passNueva !== passConfirm) {
+                    alerta.textContent = "❌ Las contraseñas no coinciden.";
+                    alerta.className = "alerta error";
+                    alerta.style.display = "block";
+                    return;
+                }
+                if (passNueva.length < 6) {
+                    alerta.textContent = "❌ La contraseña debe tener mínimo 6 caracteres.";
+                    alerta.className = "alerta error";
+                    alerta.style.display = "block";
+                    return;
+                }
+            }
+
+            // 2. Preparar los datos para enviar al servidor
+            const datos = new FormData();
+            datos.append("correo", correo);
+            datos.append("telefono", telefono);
+            datos.append("direccion", direccion);
+            datos.append("pass_nueva", passNueva);
+
+            btnGuardar.disabled = true;
+            btnGuardar.textContent = "Guardando...";
+
+            // 3. Enviar a Modelo/actualizarPerfil.php
+            fetch("../Modelo/actualizarPerfil.php", {
+                method: "POST",
+                body: datos
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alerta.textContent = "✅ " + data.message;
+                    alerta.className = "alerta exito";
+                    document.getElementById("pass_nueva").value = "";
+                    document.getElementById("pass_confirm").value = "";
+                } else {
+                    alerta.textContent = "❌ " + data.message;
+                    alerta.className = "alerta error";
+                }
+                alerta.style.display = "block";
+            })
+            .catch(err => {
+                // Si aún no has creado el archivo PHP, igual te avisa qué falta
+                console.error(err);
+                alerta.textContent = "⚠️ Falta crear el archivo Modelo/actualizarPerfil.php para guardar en MySQL.";
+                alerta.className = "alerta error";
+                alerta.style.display = "block";
+            })
+            .finally(() => {
+                btnGuardar.disabled = false;
+                btnGuardar.textContent = "Guardar Cambios";
+            });
+        });
+    </script>
+
+</body>
+</html>

@@ -78,7 +78,7 @@ try {
             $resultado = [
                 "success" => true,
                 "rol" => $_SESSION["rol"],
-                "actividades" => $actividad->obtenerActividades()
+                "actividades" => $actividad->obtenerActividades($_SESSION["documento"])
             ];
             http_response_code(200);
             break;

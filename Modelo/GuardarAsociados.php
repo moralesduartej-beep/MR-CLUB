@@ -26,12 +26,12 @@ try {
         'nombres',
         'apellidos',
         'fechaNacimiento',
-        'direcciónDeResidencia',
+        'direccionResidencia',
         'ciudad',
         'telefono',
         'email',
         'contrasena',
-        'enero'
+        'genero'
     ];
 
     foreach ($campos as $campo) {
@@ -41,7 +41,7 @@ try {
         }
     }
 
-    if (!filter_var($datos['Email'], FILTER_VALIDATE_EMAIL)) {
+    if (!filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
         http_response_code(400);
         throw new Exception("Formato de email inválido");
     }

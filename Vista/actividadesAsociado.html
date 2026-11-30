@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <title>CLUB ACERIAS - Actividades</title>
+    <style>
+        .header-mr {
+            background-color: rgb(111, 163, 231);
+            color: white;
+            padding: 20px 30px;
+        }
+        .actividad-card {
+            border-top: 4px solid #88f3a3;
+            border-radius: 10px;
+            transition: 0.2s;
+            height: 100%;
+        }
+        .actividad-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+        }
+        .icono-detalle {
+            color: #1529da;
+            width: 20px;
+            display: inline-block;
+        }
+        .badge-categoria {
+            background-color: #e8f8ed;
+            color: #198754;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- Encabezado -->
+    <div class="header-mr d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="mb-0">CLUB ACERIAS - Actividades</h3>
+            <small>Eventos, deportes y programación para asociados</small>
+        </div>
+        <div class="text-end">
+            <a href="dashboaard.html" class="btn btn-light btn-sm me-2">
+                <i class="bi bi-arrow-left"></i> Volver al Panel
+            </a>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <!-- Barra de título y buscador -->
+        <div class="row align-items-center mb-4 g-3">
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-0">Actividades Programadas del Club</h5>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="buscadorActividad" class="form-control" placeholder="Buscar actividad o municipio..." onkeyup="renderizarTarjetas()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Cuadrícula dinámica de Actividades -->
+        <div id="ListaActividades" class="row g-4"></div>
+    </div>
+
+    <!-- Modal Detalles -->
+    <div class="modal fade" id="modalDetalleActividad" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalTitulo">Detalle de Actividad</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2"><i class="bi bi-calendar-event text-primary me-2"></i><strong>Fecha:</strong> <span id="modalFecha"></span></p>
+                    <p class="mb-3"><i class="bi bi-geo-alt text-primary me-2"></i><strong>Municipio:</strong> <span id="modalLugar"></span></p>
+                    <div class="p-3 bg-light rounded border">
+                        <strong>Estado e inscritos:</strong>
+                        <p class="small text-muted mb-0 mt-1" id="modalDescripcion"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let listaActividadesData = [];
+
+        async function cargarActividadesAsociado() {
+            try {
+                const resp = await fetch("../Modelo/gestionarActividades.php");
+                const data = await resp.json();
+                if (data.success) {
+                    listaActividadesData = data.actividades || [];
+                    renderizarTarjetas();
+                }
+            } catch (error) {
+                console.error("Error cargando actividades:", error);
+            }
+        }
+
+        function renderizarTarjetas() {
+            const contenedor = document.getElementById("ListaActividades");
+            const filtro = document.getElementById("buscadorActividad").value.toLowerCase();
+            contenedor.innerHTML = "";
+
+            const filtradas = listaActividadesData.filter(act =>
+                act.nombreActividad.toLowerCase().includes(filtro) ||
+                act.municipio.toLowerCase().includes(filtro)
+            );
+
+            if (filtradas.length === 0) {
+                contenedor.innerHTML = `<div class="col-12 text-center text-muted py-5">No hay actividades programadas en este momento.</div>`;
+                return;
+            }
+
+            filtradas.forEach(act => {
+                const estaInscrito = Number(act.yaInscrito) > 0;
+                const inscritos = Number(act.inscritos || 0);
+
+                const col = document.createElement("div");
+                col.className = "col-md-4";
+                col.innerHTML = `
+                    <div class="card actividad-card shadow-sm p-3 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge badge-categoria px-3 py-2 rounded-pill">Actividad Club</span>
+                                <small class="text-muted"><i class="bi bi-people-fill"></i> ${inscritos} inscritos</small>
+                            </div>
+                            <h5 class="text-success fw-bold mt-2">${act.nombreActividad}</h5>
+                            <ul class="list-unstyled small text-secondary mt-3">
+                                <li class="mb-1"><i class="bi bi-calendar-event icono-detalle"></i> <strong>Fecha:</strong> ${act.fechaEvento}</li>
+                                <li class="mb-1"><i class="bi bi-geo-alt icono-detalle"></i> <strong>Municipio:</strong> ${act.municipio}</li>
+                            </ul>
+                        </div>
+                        <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                            <button class="btn btn-outline-primary btn-sm w-50" onclick="verDetalle('${act.nombreActividad}', '${act.fechaEvento}', '${act.municipio}', ${inscritos})">
+                                <i class="bi bi-info-circle"></i> Detalles
+                            </button>
+                            <button class="btn ${estaInscrito ? 'btn-secondary' : 'btn-success'} btn-sm w-50" onclick="inscribirse(${act.idActividad})">
+                                <i class="bi ${estaInscrito ? 'bi-check-lg' : 'bi-check2-circle'}"></i> ${estaInscrito ? 'Inscrito' : 'Inscribirme'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+                contenedor.appendChild(col);
+            });
+        }
+
+        async function inscribirse(idActividad) {
+            try {
+                const resp = await fetch("../Modelo/inscribir_Asociados.php", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ idActividad })
+                });
+                const res = await resp.json();
+                if (res.success) {
+                    alert(res.mensaje);
+                    cargarActividadesAsociado();
+                } else {
+                    alert(res.mensaje || "No se pudo realizar la inscripción");
+                }
+            } catch (error) {
+                alert("Error de conexión al inscribirse");
+            }
+        }
+
+        function verDetalle(titulo, fecha, lugar, inscritos) {
+            document.getElementById('modalTitulo').textContent = titulo;
+            document.getElementById('modalFecha').textContent = fecha;
+            document.getElementById('modalLugar').textContent = lugar;
+            document.getElementById('modalDescripcion').textContent = `Actualmente hay ${inscritos} asociados inscritos en esta actividad.`;
+            new bootstrap.Modal(document.getElementById('modalDetalleActividad')).show();
+        }
+
+        cargarActividadesAsociado();
+    </script>
+</body>
+</html>

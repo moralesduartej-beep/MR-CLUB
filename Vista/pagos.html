@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap 5 e Iconos (Igual que en tu dashboaard.html) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <title>CLUB ACERIAS - Mis Pagos</title>
+    <style>
+        /* Encabezado azul idéntico al Panel Principal */
+        .header-mr {
+            background-color: rgb(111, 163, 231);
+            color: white;
+            padding: 20px 30px;
+        }
+
+        /* Tarjetas de resumen con borde verde de asociados */
+        .stat-card {
+            border-top: 4px solid #88f3a3;
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Encabezado de tabla oscuro y estilizado */
+        .tabla-pagos thead th {
+            background-color: #1e2430;
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 14px 16px;
+        }
+
+        .tabla-pagos thead th:first-child {
+            border-top-left-radius: 8px;
+        }
+
+        .tabla-pagos thead th:last-child {
+            border-top-right-radius: 8px;
+        }
+
+        .tabla-pagos tbody td {
+            padding: 14px 16px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+    <!-- 1. ENCABEZADO PRINCIPAL (Conectado con dashboard.js) -->
+    <div class="header-mr d-flex justify-content-between align-items-center shadow-sm">
+        <h3 class="mb-0">CLUB ACERIAS - Mis Pagos</h3>
+        <div class="text-end">
+            <small id="NombreUsuario" class="d-block"></small>
+            <button class="btn btn-danger btn-sm mt-1" onclick="cerrarSesion()"> 
+                <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. CONTENIDO PRINCIPAL -->
+    <div class="container py-4">
+
+        <!-- Barra superior con subtítulo y botón de regreso -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h5 class="fw-bold mb-1">Mis pagos</h5>
+                <p class="text-muted small mb-0">Consulta los abonos de tu préstamo.</p>
+            </div>
+            <!-- Apunta exactamente a tu archivo dashboaard.html -->
+            <a href="dashboaard.html" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-arrow-left"></i> Volver al panel
+            </a>
+        </div>
+
+        <!-- 3. TARJETAS DE RESUMEN FINANCIERO -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm p-3 bg-white">
+                    <span class="text-muted small fw-semibold">Total prestado</span>
+                    <h3 id="totalPrestado" class="fw-bold text-dark mt-2 mb-0">$ 5.000.000</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm p-3 bg-white">
+                    <span class="text-muted small fw-semibold">Total abonado</span>
+                    <h3 id="totalAbonado" class="fw-bold text-success mt-2 mb-0">$ 2.000.000</h3>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card stat-card shadow-sm p-3 bg-white">
+                    <span class="text-muted small fw-semibold">Saldo pendiente</span>
+                    <h3 id="saldoPendiente" class="fw-bold text-danger mt-2 mb-0">$ 3.000.000</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. TABLA DE ABONOS REALIZADOS -->
+        <div class="card shadow-sm border-0 rounded-3 p-3 bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover tabla-pagos mb-0">
+                    <thead>
+                        <tr>
+                            <th>N.° pago</th>
+                            <th>Préstamo</th>
+                            <th>Fecha</th>
+                            <th class="text-end">Valor</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaPagos">
+                        <tr>
+                            <td class="fw-bold">Pago #4</td>
+                            <td>Préstamo #PR-089</td>
+                            <td>15/11/2026</td>
+                            <td class="text-end fw-semibold text-success">$ 500.000</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Pago #3</td>
+                            <td>Préstamo #PR-089</td>
+                            <td>15/10/2026</td>
+                            <td class="text-end fw-semibold text-success">$ 500.000</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Pago #2</td>
+                            <td>Préstamo #PR-089</td>
+                            <td>15/09/2026</td>
+                            <td class="text-end fw-semibold text-success">$ 500.000</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-bold">Pago #1</td>
+                            <td>Préstamo #PR-089</td>
+                            <td>15/08/2026</td>
+                            <td class="text-end fw-semibold text-success">$ 500.000</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script de tu proyecto para cargar el nombre del usuario y cerrar sesión -->
+    <script src="../Controller/dashboard.js"></script>
+</body>
+</html>

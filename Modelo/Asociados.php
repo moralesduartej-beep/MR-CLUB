@@ -26,15 +26,14 @@ class asociados
         $this->ciudad = $datos['ciudad'];
         $this->telefono = $datos['telefono'];
         $this->email = $datos['email'];
-        $this->contraseña = password_hash($datos['Contraseña'], PASSWORD_DEFAULT);
+      $this->contraseña = password_hash($datos['contrasena'], PASSWORD_DEFAULT);
         $this->genero = $datos['genero'];
 
         $conexionDB = new Conexion();
         $this->conexion = $conexionDB->conectar();
     }
 
-   public function guardar() {
-        // Cambia 'contraseña' por 'contrasena' (sin ñ)
+ public function guardar() {
         $sql = "INSERT INTO asociados (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, genero, ciudad, telefono, email, contrasena) 
                 VALUES (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :genero, :ciudad, :telefono, :email, :contrasena)";
         
