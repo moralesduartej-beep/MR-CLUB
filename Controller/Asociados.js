@@ -1,7 +1,6 @@
 const formulario = document.getElementById('formAsociado');
 const listaAsociados = document.getElementById('listaAsociados');
 
-// Normaliza los nombres de los campos para que funcionen tanto Registro.html como Asociados.html
 function normalizarDatosAsociado(raw) {
     return {
         documento: raw.documento || raw.Documento || '',
@@ -12,7 +11,7 @@ function normalizarDatosAsociado(raw) {
         ciudad: raw.ciudad || raw.Ciudad || '',
         telefono: raw.telefono || raw.Telefono || '',
         email: raw.email || raw.Email || '',
-        contrasena: raw.Contrasena || raw.contrasena || '',
+        contrasena: raw.contrasena || raw.Contrasena || raw.Contraseña || '',
         genero: raw.genero || raw.Genero || ''
     };
 }
@@ -24,7 +23,10 @@ formulario.addEventListener('submit', async function (event) {
     const mensajeRegistro = document.getElementById('MensajeRegistro');
     const datosCrudos = Object.fromEntries(new FormData(formulario).entries());
 
-    if (datosCrudos.Contrasena !== datosCrudos.ConfirmarContrasena) {
+    const pass = datosCrudos.contrasena || datosCrudos.Contrasena || datosCrudos.Contraseña || '';
+    const confirmarPass = datosCrudos.confirmarContrasena || datosCrudos.ConfirmarContrasena || '';
+
+    if (pass !== confirmarPass) {
         mensajeRegistro.textContent = "Las contraseñas no coinciden.";
         return;
     }
@@ -40,8 +42,15 @@ formulario.addEventListener('submit', async function (event) {
             body: JSON.stringify(asociado)
         });
 
-        const resultado = await respuesta.json();
-        mensajeRegistro.textContent = resultado.message || resultado.mensaje;
+        const textoRespuesta = await respuesta.text();
+        let resultado;
+        try {
+            resultado = JSON.parse(textoRespuesta);
+        } catch {
+            throw new Error("Respuesta inválida del servidor: " + textoRespuesta);
+        }
+
+        mensajeRegistro.textContent = resultado.message || resultado.mensaje || "Operación completada";
 
         if (respuesta.ok && resultado.success) {
             formulario.reset();
@@ -51,7 +60,7 @@ formulario.addEventListener('submit', async function (event) {
         }
     } catch (error) {
         console.error("Error al enviar el formulario:", error);
-        mensajeRegistro.textContent = "Error al enviar el formulario.";
+        mensajeRegistro.textContent = error.message || "Error al enviar el formulario.";
     } finally {
         botonGuardar.disabled = false;
     }
@@ -68,7 +77,7 @@ async function cargarTablaAsociados() {
         listaAsociados.replaceChildren();
 
         if (!resultado.success || !resultado.asociados || resultado.asociados.length === 0) {
-            listaAsociados.innerHTML = `<tr><td colspan="5" style="text-align:center;">No hay asociados registrados.</td></tr>`;
+            listaAsociados.innerHTML = `<tr><td colspan="5" style="text-align:center;">${resultado.mensaje || 'No hay asociados registrados.'}</td></tr>`;
             return;
         }
 
@@ -117,7 +126,6 @@ async function cargarTablaAsociados() {
             };
 
             tr.querySelector('.btn-estado').addEventListener('click', cambiarEstado);
-
             listaAsociados.appendChild(tr);
         });
     } catch (error) {

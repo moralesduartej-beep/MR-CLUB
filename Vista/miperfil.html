@@ -5,9 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Perfil - CLUB ACERIAS</title>
     <style>
-        /* =========================================
-           1. ESTILOS BASE Y ENCABEZADO (Corregido el *)
-           ========================================= */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -53,9 +50,6 @@
             font-size: 14px;
         }
 
-        /* =========================================
-           2. CONTENEDOR PRINCIPAL Y NAVEGACIÓN
-           ========================================= */
         .container {
             max-width: 1000px;
             margin: 30px auto;
@@ -82,9 +76,6 @@
             text-decoration: underline;
         }
 
-        /* =========================================
-           3. TARJETA DE PERFIL
-           ========================================= */
         .profile-card {
             background: white;
             border-radius: 10px;
@@ -113,6 +104,7 @@
             justify-content: center;
             font-size: 26px;
             font-weight: bold;
+            text-transform: uppercase;
         }
 
         .profile-title h2 {
@@ -125,9 +117,6 @@
             font-size: 14px;
         }
 
-        /* =========================================
-           4. FORMULARIO EN GRID DE 2 COLUMNAS
-           ========================================= */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -175,7 +164,6 @@
             font-weight: 600;
         }
 
-        /* Botón Guardar y Mensaje de Alerta */
         .form-actions {
             margin-top: 30px;
             display: flex;
@@ -222,12 +210,11 @@
 </head>
 <body>
 
-    <!-- Encabezado principal -->
     <header class="navbar">
         <h1>CLUB ACERIAS - Mi Perfil</h1>
         <div class="user-controls">
-            <span id="NombreUsuario">carlos Duarte</span>
-            <a href="../Modelo/cerraSesion.php" class="btn-logout">Cerrar Sesión</a>
+            <span id="NombreUsuario">Cargando...</span>
+            <button type="button" id="btnLogout" class="btn-logout">Cerrar Sesión</button>
         </div>
     </header>
 
@@ -238,44 +225,40 @@
 
         <div class="profile-card">
             <div class="profile-header">
-                <div class="avatar-circle">CD</div>
+                <div class="avatar-circle" id="avatarIniciales">--</div>
                 <div class="profile-title">
-                    <h2>Carlos Duarte</h2>
-                    <p>Asociado Activo • Código: #AC-1042</p>
+                    <h2 id="tituloNombre">Cargando perfil...</h2>
+                    <p id="subtituloEstado">Asociado • Código: #--</p>
                 </div>
             </div>
 
-            <!-- Formulario conectado con id="formPerfil" -->
             <form id="formPerfil">
                 <div class="form-grid">
-                    <!-- Datos de solo lectura -->
                     <div class="form-group">
                         <label>Número de Documento</label>
-                        <input type="text" id="documento" value="1.052.345.678" disabled>
+                        <input type="text" id="documento" value="" disabled>
                     </div>
 
                     <div class="form-group">
-                        <label>Fecha de Ingreso al Club</label>
-                        <input type="text" value="15 de Marzo de 2021" disabled>
+                        <label>Fecha de Nacimiento</label>
+                        <input type="text" id="fechaNacimiento" value="" disabled>
                     </div>
 
-                    <!-- Datos editables -->
                     <div class="form-group">
                         <label for="correo">Correo Electrónico</label>
-                        <input type="email" id="correo" name="correo" value="carlos.duarte@ejemplo.com" required>
+                        <input type="email" id="correo" name="correo" required>
                     </div>
 
                     <div class="form-group">
                         <label for="telefono">Teléfono / Celular</label>
-                        <input type="tel" id="telefono" name="telefono" value="310 555 0192" required>
+                        <input type="tel" id="telefono" name="telefono" required>
                     </div>
 
                     <div class="form-group" style="grid-column: 1 / -1;">
                         <label for="direccion">Dirección de Residencia</label>
-                        <input type="text" id="direccion" name="direccion" value="Calle 15 # 12-45, Duitama">
+                        <input type="text" id="direccion" name="direccion">
                     </div>
 
-                    <!-- Cambio de contraseña -->
                     <div class="section-divider">Seguridad y Contraseña (Opcional)</div>
 
                     <div class="form-group">
@@ -290,7 +273,6 @@
                 </div>
 
                 <div class="form-actions">
-                    <!-- Mensaje de confirmación o error -->
                     <div id="mensajeAlerta" class="alerta"></div>
                     <button type="submit" class="btn-save" id="btnGuardar">Guardar Cambios</button>
                 </div>
@@ -298,21 +280,72 @@
         </div>
     </main>
 
-    <!-- Lógica para que funcione el botón Guardar Cambios -->
     <script>
-        document.getElementById("formPerfil").addEventListener("submit", function(e) {
-            e.preventDefault(); // Evita que la página intente ir a /actualizar-perfil
+        const URL_PERFIL = "../Modelo/actualizarperfil.php";
+
+        // 1. Cargar los datos reales del usuario que inició sesión
+        async function cargarPerfil() {
+            try {
+                const res = await fetch(URL_PERFIL);
+                if (res.status === 401) {
+                    localStorage.clear();
+                    window.location.href = "login.html";
+                    return;
+                }
+                const data = await res.json();
+                if (data.status !== "success") {
+                    throw new Error(data.message || "No se pudo cargar el perfil");
+                }
+
+                const u = data.usuario;
+                const nombreCompleto = `${u.nombres} ${u.apellidos}`.trim();
+                const iniciales = `${(u.nombres || "")[0] || ""}${(u.apellidos || "")[0] || ""}`;
+
+                // Sincronizar también localStorage para que el resto del sistema tenga el nombre correcto
+                localStorage.setItem("nombre", nombreCompleto);
+
+                document.getElementById("NombreUsuario").textContent = nombreCompleto;
+                document.getElementById("tituloNombre").textContent = nombreCompleto;
+                document.getElementById("avatarIniciales").textContent = iniciales || "US";
+                document.getElementById("subtituloEstado").textContent = `Asociado ${u.estado || "Activo"} • Código: #AC-${u.idAsociado}`;
+
+                document.getElementById("documento").value = u.documento || "";
+                document.getElementById("fechaNacimiento").value = u.fechaNacimiento || "";
+                document.getElementById("correo").value = u.email || "";
+                document.getElementById("telefono").value = u.telefono || "";
+                document.getElementById("direccion").value = u.direccionResidencia || "";
+            } catch (err) {
+                console.error(err);
+                const alerta = document.getElementById("mensajeAlerta");
+                alerta.textContent = "❌ " + err.message;
+                alerta.className = "alerta error";
+                alerta.style.display = "block";
+            }
+        }
+
+        // 2. Cerrar sesión limpiando tanto PHP como localStorage
+        document.getElementById("btnLogout").addEventListener("click", async () => {
+            try {
+                await fetch("../Modelo/cerraSesion.php", { method: "POST" });
+            } finally {
+                localStorage.clear();
+                window.location.href = "login.html";
+            }
+        });
+
+        // 3. Guardar cambios del perfil
+        document.getElementById("formPerfil").addEventListener("submit", async function(e) {
+            e.preventDefault();
 
             const alerta = document.getElementById("mensajeAlerta");
             const btnGuardar = document.getElementById("btnGuardar");
-            
+
             const correo = document.getElementById("correo").value.trim();
             const telefono = document.getElementById("telefono").value.trim();
             const direccion = document.getElementById("direccion").value.trim();
             const passNueva = document.getElementById("pass_nueva").value;
             const passConfirm = document.getElementById("pass_confirm").value;
 
-            // 1. Validar contraseñas si escribió algo
             if (passNueva !== "" || passConfirm !== "") {
                 if (passNueva !== passConfirm) {
                     alerta.textContent = "❌ Las contraseñas no coinciden.";
@@ -328,7 +361,6 @@
                 }
             }
 
-            // 2. Preparar los datos para enviar al servidor
             const datos = new FormData();
             datos.append("correo", correo);
             datos.append("telefono", telefono);
@@ -338,13 +370,10 @@
             btnGuardar.disabled = true;
             btnGuardar.textContent = "Guardando...";
 
-            // 3. Enviar a Modelo/actualizarPerfil.php
-            fetch("../Modelo/actualizarPerfil.php", {
-                method: "POST",
-                body: datos
-            })
-            .then(res => res.json())
-            .then(data => {
+            try {
+                const res = await fetch(URL_PERFIL, { method: "POST", body: datos });
+                const data = await res.json();
+
                 if (data.status === "success") {
                     alerta.textContent = "✅ " + data.message;
                     alerta.className = "alerta exito";
@@ -355,19 +384,18 @@
                     alerta.className = "alerta error";
                 }
                 alerta.style.display = "block";
-            })
-            .catch(err => {
-                // Si aún no has creado el archivo PHP, igual te avisa qué falta
+            } catch (err) {
                 console.error(err);
-                alerta.textContent = "⚠️ Falta crear el archivo Modelo/actualizarPerfil.php para guardar en MySQL.";
+                alerta.textContent = "❌ Error de conexión al guardar los cambios.";
                 alerta.className = "alerta error";
                 alerta.style.display = "block";
-            })
-            .finally(() => {
+            } finally {
                 btnGuardar.disabled = false;
                 btnGuardar.textContent = "Guardar Cambios";
-            });
+            }
         });
+
+        cargarPerfil();
     </script>
 
 </body>
